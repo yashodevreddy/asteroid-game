@@ -33,6 +33,9 @@ class Player(CircleShape):
         
         self.shoot_timer -= dt
         
+        self.position.x %= SCREEN_WIDTH
+        self.position.y %= SCREEN_HEIGHT        
+        
         if keys[pygame.K_a]:
             self.rotate(-dt)
         if keys[pygame.K_d]:
@@ -59,6 +62,7 @@ class Player(CircleShape):
             bullet = Shot(self.position.x, self.position.y)
             bullet.velocity = pygame.Vector2(0,1)
             bullet.velocity = bullet.velocity.rotate(self.rotation) * PLAYER_SHOOT_SPEED
+            
     
         
         

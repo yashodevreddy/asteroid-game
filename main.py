@@ -7,6 +7,10 @@ from asteroidfield import *
 from logger import log_event
 import sys
 from shot import *
+from score import Score
+from menu import *
+
+
 
 
 def main():
@@ -32,31 +36,64 @@ def main():
     shots = pygame.sprite.Group()
     Shot.containers = (shots, updatable, drawable)
     
-    
+    score = Score()
     player1 = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
+    game_state = "START"
+    high_scores = []
     
     while True:
         log_state()
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return
+            
+        
+            if game_state == "Game Over!":
+                if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+                    for a in asteroids:
+                        a.kill()
+                    for s in shots:
+                        s.kill()
+                    
+                    player1.position = pygame.Vector2(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
+                    score.value = 0
+                    
+                    game_state = "START"
+                
+        
         screen.fill("black")
-        updatable.update(dt)
         
-        for sprite in asteroids:
-            for shot in shots:
-                if sprite.collides_with(shot):
-                    log_event("asteroid_shot")
-                    sprite.split()
-                    shot.kill()
-            if sprite.collides_with(player1):
-                log_event("player_hit")
-                print("Game over!")
-                sys.exit()
+        if game_state == "START":
+            updatable.update(dt)
         
-        
-        for sprite in drawable:
-            sprite.draw(screen)
+            for asteroid in asteroids:
+                for shot in shots:
+                    if asteroid.collides_with(shot):
+                        log_event("asteroid_shot")
+                        
+                        if asteroid.radius <= ASTEROID_MIN_RADIUS:
+                            score.add_points(100)
+                            
+                        asteroid.split()
+                    
+                        shot.kill()
+                        
+                if asteroid.collides_with(player1):
+                    log_event("player_hit")
+                    print("Game over!")
+                    high_scores.append(score.value)
+                    high_scores.sort(reverse=True)
+                    high_scores = high_scores[:3]
+                    game_state = "Game Over!"
+            
+            
+            for sprite in drawable:
+                sprite.draw(screen)
+                
+            score.draw(screen)
+            
+        elif game_state == "Game Over!":
+            draw_game_over(screen, score.value, high_scores)
             
             
         pygame.display.flip()
